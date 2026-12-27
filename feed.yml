@@ -1,0 +1,21 @@
+name: Update feed
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *"
+permissions:
+  contents: write
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL https://abertime.com.ua/xml/customer_24036_verdewatch.xml -o /tmp/feed.xml
+          grep -q "</price>" /tmp/feed.xml
+          mv /tmp/feed.xml feed.xml
+      - run: |
+          git config user.name "feed-bot"
+          git config user.email "feed-bot@users.noreply.github.com"
+          git add feed.xml
+          git diff --cached --quiet || (git commit -m "Update feed" && git push)
